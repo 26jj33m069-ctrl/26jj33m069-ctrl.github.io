@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ef">
+  <title>오늘의 SDGs 퀴즈</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17231d;
+      --muted: #64736a;
+      --paper: #f6f5ef;
+      --white: #fffefa;
+      --line: #e2e4da;
+      --green: #136c4b;
+      --lime: #d7ed63;
+      --coral: #ff765e;
+      --blue: #a8dce2;
+      --shadow: 0 16px 42px rgba(37, 56, 44, .08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 2% 5%, rgba(215, 237, 99, .32), transparent 25rem),
+        radial-gradient(ellipse at 94% 92%, rgba(168, 220, 226, .35), transparent 28rem),
+        var(--paper);
+      color: var(--ink);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    }
+
+    button { font: inherit; }
+    .page { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 28px 0 38px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 48px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 800; letter-spacing: 0; }
+    .brand-mark { display: grid; width: 35px; aspect-ratio: 1; place-items: center; border-radius: 11px; background: var(--green); color: white; font-size: 17px; }
+    .top-note { color: var(--muted); font-size: 13px; }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 24px; align-items: start; }
+    .quiz { min-width: 0; padding: 34px 38px 30px; border: 1px solid rgba(226, 228, 218, .9); border-radius: 8px; background: var(--white); box-shadow: var(--shadow); }
+    .eyebrow { display: flex; align-items: center; gap: 9px; margin-bottom: 22px; color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: 0; }
+    .eyebrow::before { width: 23px; height: 3px; border-radius: 4px; background: var(--coral); content: ""; }
+    .progress-head { display: flex; justify-content: space-between; margin-bottom: 9px; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .progress-track { height: 7px; overflow: hidden; border-radius: 99px; background: #edf0e7; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width .35s ease; }
+    h1 { margin: 26px 0 12px; font-size: clamp(24px, 3vw, 34px); line-height: 1.35; letter-spacing: 0; }
+    .question-hint { margin: 0 0 25px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .choices { display: grid; gap: 10px; }
+    .choice {
+      display: flex; width: 100%; min-height: 58px; align-items: center; gap: 13px; padding: 11px 15px;
+      border: 1px solid var(--line); border-radius: 6px; background: var(--white); color: var(--ink); text-align: left; cursor: pointer;
+      transition: border-color .16s ease, background .16s ease, transform .16s ease;
+    }
+    .choice:hover:not(:disabled) { transform: translateY(-1px); border-color: #8eaa9b; background: #fbfcf6; }
+    .choice:focus-visible, .next:focus-visible, .restart:focus-visible { outline: 3px solid #f1aa45; outline-offset: 3px; }
+    .choice:disabled { cursor: default; }
+    .choice-letter { display: grid; width: 29px; flex: 0 0 29px; aspect-ratio: 1; place-items: center; border-radius: 50%; background: #f0f2eb; color: #536258; font-size: 12px; font-weight: 800; }
+    .choice-text { font-size: 14px; line-height: 1.55; }
+    .choice.correct { border-color: #5da77f; background: #edf8ef; }
+    .choice.correct .choice-letter { background: var(--green); color: white; }
+    .choice.incorrect { border-color: #ed907c; background: #fff0ec; }
+    .choice.incorrect .choice-letter { background: var(--coral); color: white; }
+    .feedback { display: none; margin-top: 17px; padding: 15px 16px; border-left: 3px solid var(--green); border-radius: 0 5px 5px 0; background: #f1f7ee; }
+    .feedback.visible { display: block; animation: appear .24s ease both; }
+    .feedback strong { display: block; margin-bottom: 5px; font-size: 13px; }
+    .feedback p { margin: 0; color: #46564b; font-size: 13px; line-height: 1.65; }
+    .quiz-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 24px; }
+    .score { color: var(--muted); font-size: 13px; }
+    .score strong { color: var(--ink); }
+    .next, .restart { min-height: 44px; padding: 0 19px; border: 0; border-radius: 5px; background: var(--green); color: white; font-weight: 800; cursor: pointer; transition: background .16s ease, transform .16s ease; }
+    .next:hover, .restart:hover { transform: translateY(-1px); background: #0c563a; }
+    .next:disabled { background: #c9d1c9; cursor: not-allowed; transform: none; }
+
+    .side { display: grid; gap: 16px; }
+    .side-card { overflow: hidden; border: 1px solid rgba(226, 228, 218, .9); border-radius: 8px; background: var(--white); box-shadow: var(--shadow); }
+    .goal-visual { position: relative; display: grid; min-height: 184px; place-items: center; overflow: hidden; background: #c5192d; color: white; }
+    .goal-visual::before, .goal-visual::after { position: absolute; width: 180px; height: 180px; border: 1px solid rgba(255,255,255,.25); border-radius: 50%; content: ""; }
+    .goal-visual::after { width: 240px; height: 240px; }
+    .goal-number { position: relative; z-index: 1; display: grid; width: 76px; aspect-ratio: 1; place-items: center; border: 2px solid rgba(255,255,255,.85); border-radius: 50%; font-size: 32px; font-weight: 900; }
+    .goal-label { position: absolute; right: 17px; bottom: 14px; left: 17px; z-index: 1; font-size: 12px; font-weight: 800; }
+    .goal-copy { padding: 18px 19px 19px; }
+    .goal-copy h2 { margin: 0 0 8px; font-size: 16px; }
+    .goal-copy p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .mini-title { margin: 0 0 12px; font-size: 13px; }
+    .goal-index { padding: 18px; }
+    .goal-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+    .goal-dot { display: grid; aspect-ratio: 1; place-items: center; border-radius: 3px; color: #fff; font-size: 10px; font-weight: 900; opacity: .46; transition: opacity .2s ease, transform .2s ease; }
+    .goal-dot.active { opacity: 1; transform: scale(1.08); box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+    .goal-dot.done { opacity: .82; }
+
+    .result { display: none; padding: 28px 0 7px; text-align: center; }
+    .result.visible { display: block; animation: appear .3s ease both; }
+    .result-kicker { color: var(--green); font-size: 13px; font-weight: 800; }
+    .result-score { margin: 11px 0; font-size: 55px; font-weight: 900; line-height: 1.1; }
+    .result-copy { max-width: 410px; margin: 0 auto 23px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .result-badge { display: inline-block; margin-bottom: 20px; padding: 8px 13px; border-radius: 99px; background: #f2f5df; color: #46551d; font-size: 12px; font-weight: 800; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 780px) {
+      .page { width: min(100% - 28px, 580px); padding-top: 19px; }
+      .topbar { margin-bottom: 26px; }
+      .layout { grid-template-columns: 1fr; gap: 14px; }
+      .quiz { padding: 26px 22px 23px; }
+      .side { grid-template-columns: 1fr; }
+      .goal-visual { min-height: 145px; }
+      .goal-index { display: none; }
+    }
+    @media (max-width: 420px) {
+      .page { width: calc(100% - 22px); }
+      .quiz { padding: 22px 16px 18px; }
+      .top-note { font-size: 11px; }
+      .choice { min-height: 54px; padding: 10px 11px; }
+      .quiz-footer { align-items: flex-end; }
+      .next { padding: 0 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">17</span><span>오늘의 SDGs 퀴즈</span></div>
+      <div class="top-note">작은 선택이 만드는 더 나은 내일</div>
+    </header>
+
+    <div class="layout">
+      <section class="quiz" aria-labelledby="question">
+        <div class="eyebrow">지구를 위한 생각 한 조각</div>
+        <div id="quiz-content">
+          <div class="progress-head"><span id="question-count">1 / 10</span><span id="progress-label">첫 번째 질문</span></div>
+          <div class="progress-track" role="progressbar" aria-label="퀴즈 진행률" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div class="progress-fill" id="progress-fill"></div></div>
+          <h1 id="question" tabindex="-1"></h1>
+          <p class="question-hint" id="hint"></p>
+          <div class="choices" id="choices" role="group" aria-label="답 선택지"></div>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+          <div class="quiz-footer">
+            <div class="score">내 점수 <strong id="score">0</strong><span>점</span></div>
+            <button class="next" id="next" type="button" disabled>정답을 골라 주세요</button>
+          </div>
+        </div>
+        <div class="result" id="result" aria-live="polite"></div>
+      </section>
+
+      <aside class="side" aria-label="지속가능발전목표 안내">
+        <section class="side-card">
+          <div class="goal-visual" id="goal-visual" aria-label="현재 문제와 관련된 지속가능발전목표">
+            <span class="goal-number" id="goal-number">4</span>
+            <span class="goal-label" id="goal-label">양질의 교육</span>
+          </div>
+          <div class="goal-copy">
+            <h2 id="goal-title">모두를 위한 배움</h2>
+            <p id="goal-description">누구나 차별 없이 배우고 성장할 수 있도록 하는 목표예요.</p>
+          </div>
+        </section>
+        <section class="side-card goal-index" aria-label="17개 지속가능발전목표">
+          <h2 class="mini-title">17개의 지속가능발전목표</h2>
+          <div class="goal-grid" id="goal-grid"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const goals = [
+      ["빈곤 퇴치", "모두가 기본적인 삶을 누릴 수 있도록 빈곤을 줄여요."],
+      ["기아 종식", "건강한 먹거리와 지속가능한 농업을 함께 생각해요."],
+      ["건강과 웰빙", "모든 사람이 건강하게 살 수 있는 환경을 만들어요."],
+      ["양질의 교육", "누구나 차별 없이 배우고 성장할 수 있도록 해요."],
+      ["성평등", "성별에 관계없이 동등한 기회와 권리를 보장해요."],
+      ["깨끗한 물과 위생", "깨끗한 물을 아끼고 모두가 안전하게 이용하도록 해요."],
+      ["깨끗한 에너지", "환경을 지키는 에너지를 더 많이 사용해요."],
+      ["양질의 일자리와 경제성장", "안전하고 존중받는 일터와 지속가능한 경제를 만들어요."],
+      ["산업·혁신·사회기반시설", "모두에게 도움이 되는 기술과 기반시설을 만들어요."],
+      ["불평등 감소", "사람마다 다른 조건이 차별과 배제가 되지 않게 해요."],
+      ["지속가능한 도시와 공동체", "살기 좋고 안전하며 친환경적인 동네를 만들어요."],
+      ["책임감 있는 소비와 생산", "필요한 만큼 쓰고 자원과 물건을 아껴요."],
+      ["기후 행동", "기후변화의 원인을 줄이고 변화에 함께 대응해요."],
+      ["해양 생태계", "바다와 바닷속 생물을 플라스틱과 오염에서 지켜요."],
+      ["육상 생태계", "숲과 땅, 다양한 생물이 살아갈 터전을 보호해요."],
+      ["평화·정의·제도", "모두가 안전하고 공정한 사회를 함께 만들어요."],
+      ["목표를 위한 협력", "나라와 사람, 단체가 힘을 모아 목표를 이뤄요."]
+    ];
+    const colors = ["#e5243b", "#dda63a", "#4c9f38", "#c5192d", "#ff3a21", "#26bde2", "#fcc30b", "#a21942", "#fd6925", "#dd1367", "#fd9d24", "#bf8b2e", "#3f7e44", "#0a97d9", "#56c02b", "#00689d", "#19486a"];
+    const questions = [
+      { goal: 4, question: "SDG 4 ‘양질의 교육’이 중요하게 여기는 것은 무엇일까요?", hint: "배움의 기회는 누구에게나 열려 있어야 해요.", choices: ["성적이 높은 학생만 배우기", "모든 사람이 공평하게 좋은 교육을 받기", "학교 수업을 줄이기", "한 가지 과목만 배우기"], answer: 1, explain: "양질의 교육은 모든 사람이 차별 없이 포용적이고 공평한 교육을 받을 기회를 보장하는 목표예요." },
+      { goal: 12, question: "물건을 살 때 지속가능한 소비에 가장 가까운 선택은 무엇일까요?", hint: "사기 전에 ‘정말 필요한가?’를 생각해 봐요.", choices: ["유행이 바뀔 때마다 새 옷을 사기", "필요한 만큼 사고 오래 사용하기", "고장 나지 않은 물건도 자주 바꾸기", "일회용품을 더 많이 사용하기"], answer: 1, explain: "필요한 만큼 소비하고 물건을 오래 쓰면 자원 낭비와 쓰레기를 줄일 수 있어요." },
+      { goal: 13, question: "기후변화를 줄이기 위해 우리가 일상에서 할 수 있는 일은 무엇일까요?", hint: "작은 생활 습관도 함께하면 큰 변화가 돼요.", choices: ["가까운 거리도 항상 자동차 타기", "쓰지 않는 조명 끄고 대중교통 이용하기", "음식을 먹을 만큼보다 많이 담기", "냉난방을 켠 채 창문 열기"], answer: 1, explain: "에너지를 절약하고 대중교통이나 걷기를 선택하면 온실가스 배출을 줄이는 데 도움이 돼요." },
+      { goal: 6, question: "깨끗한 물을 지키는 행동으로 알맞은 것은 무엇일까요?", hint: "집에서 바로 실천할 수 있는 방법을 골라 보세요.", choices: ["양치할 때 물을 계속 틀어 두기", "세탁물을 조금씩 매일 돌리기", "양치할 때 컵을 사용해 물 아끼기", "쓰레기를 빗물받이에 버리기"], answer: 2, explain: "양치할 때 컵을 사용하면 흐르는 물을 틀어 둘 때보다 물을 절약할 수 있어요." },
+      { goal: 14, question: "바다 생물과 해양 생태계를 보호하는 데 도움이 되는 행동은 무엇일까요?", hint: "바다로 흘러가는 쓰레기를 줄이는 것부터 시작해요.", choices: ["플라스틱 컵을 매번 새로 사용하기", "쓰레기를 분리배출하고 일회용품 줄이기", "먹고 남은 쓰레기를 하천에 버리기", "바닷가에서 쓰레기를 모래에 묻기"], answer: 1, explain: "플라스틱 쓰레기를 줄이고 올바르게 분리배출하면 바다로 흘러가는 쓰레기를 줄일 수 있어요." },
+      { goal: 5, question: "성평등한 교실을 만들기 위한 태도는 무엇일까요?", hint: "모두가 하고 싶은 일과 꿈을 존중해요.", choices: ["성별로 어울리는 직업을 정해 주기", "성별에 상관없이 각자의 선택 존중하기", "특정 성별에게만 역할을 맡기기", "성별을 이유로 의견을 무시하기"], answer: 1, explain: "성별에 관계없이 각자의 관심과 꿈, 의견을 존중하는 것이 성평등한 사회의 출발점이에요." },
+      { goal: 2, question: "음식물 쓰레기를 줄이는 좋은 방법은 무엇일까요?", hint: "식사 전과 식사 중에 할 수 있는 일을 생각해 봐요.", choices: ["먹을 수 있는 양만큼 담기", "먹지 않을 음식도 많이 담기", "냉장고 속 식재료를 확인하지 않기", "유통기한이 지나기 전에 음식을 버리기"], answer: 0, explain: "먹을 만큼만 담고 식재료를 잘 보관하면 음식물 쓰레기를 줄이고 식량 자원도 아낄 수 있어요." },
+      { goal: 11, question: "모두가 살기 좋은 지속가능한 동네의 모습은 무엇일까요?", hint: "안전, 이동, 자연을 함께 떠올려 보세요.", choices: ["어린이와 어르신이 걷기 힘든 거리", "대중교통과 공원이 잘 갖춰진 곳", "쓰레기를 아무 곳에나 버리는 곳", "장애가 있으면 이용하기 어려운 시설"], answer: 1, explain: "대중교통과 공원, 누구나 이용할 수 있는 시설이 있는 도시는 더 안전하고 살기 좋아요." },
+      { goal: 15, question: "숲과 육상 생태계를 보호하는 행동은 무엇일까요?", hint: "동식물이 살아가는 터전을 생각해 봐요.", choices: ["야생동물을 집에 데려오기", "산책 중 쓰레기를 되가져오기", "식물을 함부로 꺾기", "숲에 외래종을 놓아주기"], answer: 1, explain: "자연에서 쓰레기를 되가져오고 야생동식물의 서식지를 존중하면 생태계를 지키는 데 도움이 돼요." },
+      { goal: 17, question: "SDGs를 이루기 위해 ‘협력’이 중요한 이유는 무엇일까요?", hint: "복잡한 문제를 해결하려면 다양한 힘이 필요해요.", choices: ["한 사람이나 한 나라만 노력하면 충분해서", "서로의 지식과 자원을 모아 함께 해결할 수 있어서", "목표를 서로 나누어 맡지 않아도 돼서", "협력하면 각자의 의견이 필요 없어져서"], answer: 1, explain: "기후변화, 빈곤 같은 문제는 한 곳의 힘만으로 해결하기 어려워요. 사람과 나라, 단체가 협력하면 더 큰 변화를 만들 수 있어요." }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let answered = false;
+    const questionEl = document.getElementById("question");
+    const choicesEl = document.getElementById("choices");
+    const feedbackEl = document.getElementById("feedback");
+    const nextButton = document.getElementById("next");
+    const progressTrack = document.querySelector(".progress-track");
+    const goalGrid = document.getElementById("goal-grid");
+
+    goals.forEach((goal, index) => {
+      const tile = document.createElement("span");
+      tile.className = "goal-dot";
+      tile.id = `goal-dot-${index + 1}`;
+      tile.style.backgroundColor = colors[index];
+      tile.textContent = String(index + 1);
+      tile.title = `목표 ${index + 1}: ${goal[0]}`;
+      goalGrid.append(tile);
+    });
+
+    function renderQuestion() {
+      const item = questions[current];
+      const goal = goals[item.goal - 1];
+      answered = false;
+      document.getElementById("question-count").textContent = `${current + 1} / ${questions.length}`;
+      document.getElementById("progress-label").textContent = current === questions.length - 1 ? "마지막 질문" : `${current + 1}번째 질문`;
+      document.getElementById("progress-fill").style.width = `${(current / questions.length) * 100}%`;
+      progressTrack.setAttribute("aria-valuenow", String(current));
+      questionEl.textContent = item.question;
+      document.getElementById("hint").textContent = item.hint;
+      document.getElementById("goal-number").textContent = String(item.goal);
+      document.getElementById("goal-label").textContent = goal[0];
+      document.getElementById("goal-title").textContent = goal[0];
+      document.getElementById("goal-description").textContent = goal[1];
+      document.getElementById("goal-visual").style.backgroundColor = colors[item.goal - 1];
+      document.querySelectorAll(".goal-dot").forEach((tile) => tile.classList.remove("active"));
+      document.getElementById(`goal-dot-${item.goal}`).classList.add("active");
+      feedbackEl.className = "feedback";
+      feedbackEl.textContent = "";
+      choicesEl.replaceChildren();
+      item.choices.forEach((choice, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "choice";
+        button.innerHTML = `<span class="choice-letter">${String.fromCharCode(65 + index)}</span><span class="choice-text"></span>`;
+        button.querySelector(".choice-text").textContent = choice;
+        button.addEventListener("click", () => selectAnswer(index));
+        choicesEl.append(button);
+      });
+      nextButton.disabled = true;
+      nextButton.textContent = "정답을 골라 주세요";
+    }
+
+    function selectAnswer(selected) {
+      if (answered) return;
+      answered = true;
+      const item = questions[current];
+      const isCorrect = selected === item.answer;
+      if (isCorrect) score += 10;
+      document.getElementById("score").textContent = String(score);
+      [...choicesEl.children].forEach((button, index) => {
+        button.disabled = true;
+        if (index === item.answer) button.classList.add("correct");
+        else if (index === selected) button.classList.add("incorrect");
+      });
+      feedbackEl.innerHTML = `<strong>${isCorrect ? "맞았어요! 참 잘했어요." : "아쉽지만 괜찮아요. 함께 알아봐요."}</strong><p></p>`;
+      feedbackEl.querySelector("p").textContent = item.explain;
+      feedbackEl.classList.add("visible");
+      nextButton.disabled = false;
+      nextButton.textContent = current === questions.length - 1 ? "결과 보기" : "다음 질문";
+    }
+
+    function showResult() {
+      document.getElementById("quiz-content").hidden = true;
+      const result = document.getElementById("result");
+      const best = Math.max(score, Number(localStorage.getItem("sdgs-best-score") || 0));
+      localStorage.setItem("sdgs-best-score", String(best));
+      const message = score === 100 ? "놀라운걸요! SDGs를 아주 잘 알고 있네요." : score >= 70 ? "멋져요! 지속가능한 내일에 한 걸음 가까워졌어요." : "함께 알아본 내용이 내일의 좋은 선택이 될 거예요.";
+      result.innerHTML = `<div class="result-kicker">퀴즈 완료</div><div class="result-score">${score}<span style="font-size:20px"> / 100점</span></div><div class="result-badge">최고 점수 ${best}점</div><p class="result-copy"></p><button class="restart" type="button">다시 도전하기</button>`;
+      result.querySelector(".result-copy").textContent = message;
+      result.querySelector(".restart").addEventListener("click", restartQuiz);
+      result.classList.add("visible");
+      document.getElementById("progress-fill").style.width = "100%";
+      progressTrack.setAttribute("aria-valuenow", String(questions.length));
+    }
+
+    function restartQuiz() {
+      current = 0;
+      score = 0;
+      document.getElementById("score").textContent = "0";
+      document.getElementById("quiz-content").hidden = false;
+      const result = document.getElementById("result");
+      result.classList.remove("visible");
+      result.replaceChildren();
+      renderQuestion();
+      questionEl.focus();
+    }
+
+    nextButton.addEventListener("click", () => {
+      if (!answered) return;
+      if (current === questions.length - 1) showResult();
+      else {
+        current += 1;
+        renderQuestion();
+        questionEl.focus();
+      }
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
