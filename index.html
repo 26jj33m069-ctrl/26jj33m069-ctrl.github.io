@@ -34,10 +34,15 @@
 
     button { font: inherit; }
     .page { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 28px 0 38px; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 48px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
     .brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 800; letter-spacing: 0; }
     .brand-mark { display: grid; width: 35px; aspect-ratio: 1; place-items: center; border-radius: 11px; background: var(--green); color: white; font-size: 17px; }
     .top-note { color: var(--muted); font-size: 13px; }
+
+    .site-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 24px; }
+    .site-link { display: flex; min-height: 48px; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 6px; background: rgba(255, 254, 250, .82); color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 800; transition: border-color .16s ease, background .16s ease, transform .16s ease; }
+    .site-link:hover { transform: translateY(-1px); border-color: #8eaa9b; background: var(--white); }
+    .site-link.active { border-color: var(--green); background: var(--green); color: white; }
 
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 24px; align-items: start; }
     .quiz { min-width: 0; padding: 34px 38px 30px; border: 1px solid rgba(226, 228, 218, .9); border-radius: 8px; background: var(--white); box-shadow: var(--shadow); }
@@ -102,7 +107,8 @@
 
     @media (max-width: 780px) {
       .page { width: min(100% - 28px, 580px); padding-top: 19px; }
-      .topbar { margin-bottom: 26px; }
+      .topbar { margin-bottom: 18px; }
+      .site-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .layout { grid-template-columns: 1fr; gap: 14px; }
       .quiz { padding: 26px 22px 23px; }
       .side { grid-template-columns: 1fr; }
@@ -126,6 +132,13 @@
       <div class="brand"><span class="brand-mark" aria-hidden="true">17</span><span>오늘의 SDGs 퀴즈</span></div>
       <div class="top-note">작은 선택이 만드는 더 나은 내일</div>
     </header>
+
+    <nav class="site-nav" aria-label="전체 사이트 메뉴">
+      <a class="site-link active" href="index.html" aria-current="page">SDGs 퀴즈</a>
+      <a class="site-link" href="battle.html">생존 게임</a>
+      <a class="site-link" href="dance-duo.html">댄스 배틀</a>
+      <a class="site-link" href="music.html">뮤직 플레이어</a>
+    </nav>
 
     <div class="layout">
       <section class="quiz" aria-labelledby="question">

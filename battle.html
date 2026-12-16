@@ -13,7 +13,7 @@
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),mini=document.getElementById('mini'),mctx=mini.getContext('2d');
 let W=innerWidth,H=innerHeight,dpr=1;function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);mini.width=290;mini.height=290}addEventListener('resize',resize);resize();
 const WORLD={w:2800,h:2200},rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-let keys={},mouse={x:W/2,y:H/2,down:false},player,cam={x:0,y:0},buildings=[],trees=[],loot=[],bots=[],shots=[],effects=[],cars=[],plane,phase='menu',elapsed=0,zone,inventoryOpen=false,toastTime=0,selected=0;
+let keys={},mouse={x:W/2,y:H/2,down:false},player,cam={x:0,y:0},buildings=[],trees=[],loot=[],bots=[],shots=[],effects=[],cars=[],plane,phase='menu',elapsed=0,zone={x:WORLD.w/2,y:WORLD.h/2,r:1100},inventoryOpen=false,toastTime=0,selected=0;
 const gunData=[['P92','9mm',15],['UMP45','.45 ACP',24],['M416','5.56mm',28],['AKM','7.62mm',32],['Kar98k','7.62mm',55],['S12K','12게이지',38]];
 function say(t){let el=document.getElementById('feed');el.textContent=t;clearTimeout(say.timer);say.timer=setTimeout(()=>el.textContent='',1800)}
 function notify(t){let el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.style.opacity=0,1400)}
